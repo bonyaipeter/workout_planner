@@ -1,0 +1,83 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+package domain {
+    class InvalidExerciseException {
+        +InvalidExerciseException(message: String)
+    }
+
+    abstract class Exercise {
+        -name: String
+        -difficulty: int
+        +Exercise(name: String, difficulty: int)
+        +getName(): String
+        +getDifficulty(): int
+        +{abstract} getDetails(): String
+        +compareTo(other: Exercise): int
+    }
+
+    class StrengthExercise {
+        -weight: double
+        -sets: int
+        -repsPerSet: int
+        +StrengthExercise(name: String, difficulty: int, weight: double, sets: int, repsPerSet: int)
+        +getWeight(): double
+        +getSets(): int
+        +getRepsPerSet(): int
+        +getTotalReps(): int
+        +getDetails(): String
+    }
+
+    class CardioExercise {
+        -durationMinutes: int
+        -distanceKm: double
+        +CardioExercise(name: String, difficulty: int, durationMinutes: int, distanceKm: double)
+        +getDurationMinutes(): int
+        +getDistanceKm(): double
+        +getDetails(): String
+    }
+}
+
+package strategy {
+    interface CalorieStrategy {
+        +calculateCalories(exercise: Exercise): double
+    }
+
+    class StandardCalorieStrategy {
+        +calculateCalories(exercise: Exercise): double
+    }
+}
+
+package service {
+    class WorkoutPlan {
+        -planName: String
+        -exercises: List<Exercise>
+        +WorkoutPlan(planName: String)
+        +addExercise(exercise: Exercise): void
+        +listExercises(): void
+        +sortByDifficulty(): void
+        +calculateTotalCalories(strategy: CalorieStrategy): double
+        +saveToFile(filename: String): void
+        +{static} loadFromFile(filename: String): WorkoutPlan
+    }
+}
+
+class Main {
+    +{static} main(args: String[]): void
+}
+
+Exercise <|-- StrengthExercise
+Exercise <|-- CardioExercise
+CalorieStrategy <|.. StandardCalorieStrategy
+WorkoutPlan "1" o-- "*" Exercise : exercises
+Main ..> WorkoutPlan : uses
+Main ..> StandardCalorieStrategy : uses
+Main ..> StrengthExercise : creates
+Main ..> CardioExercise : creates
+WorkoutPlan ..> CalorieStrategy : uses
+Exercise ..> InvalidExerciseException : throws
+StrengthExercise ..> InvalidExerciseException : throws
+CardioExercise ..> InvalidExerciseException : throws
+WorkoutPlan ..> InvalidExerciseException : throws
+
+@enduml
